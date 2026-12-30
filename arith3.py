@@ -18,8 +18,12 @@ class ChiffreurVague:
     def __faire_vagues(self, longueur):
         # On crée le motif des vagues, comme une danse
         positions = []
-        ligne = min(self.__decalage, self.__n - 1)
-        direction = 1  # On descend (1) ou on monte (-1)
+        if self.__decalage < self.__n:
+            ligne = self.__decalage
+            direction = 1
+        else:
+            ligne = 2 * self.__n - 2 - self.__decalage
+            direction = -1
         for _ in range(longueur):
             positions.append(ligne)
             if ligne == 0:
@@ -86,17 +90,17 @@ class ChiffreurVague:
         for ligne in lignes:
             print(' '.join(ligne))
 
-    def montrer_vagues_fenetre(self, texte):
+    def montrer_vagues_fenetre(self, texte, fenetre):
         texte = self.__nettoyer_texte(texte)
         if not texte:
-            messagebox.showwarning("Oups", "Pas de texte à montrer !", parent=self.fenetre)
+            messagebox.showwarning("Oups", "Pas de texte à montrer !", parent=fenetre)
             return
 
         # On génère le motif
         positions = self.__faire_vagues(len(texte))
 
         # Nouvelle fenêtre pour les vagues
-        fenetre_vagues = tk.Toplevel(self.fenetre)
+        fenetre_vagues = tk.Toplevel(fenetre)
         fenetre_vagues.title("Mes vagues en action")
         fenetre_vagues.configure(bg="#f0f4f8")
 
@@ -194,34 +198,37 @@ class AppliChiffrement:
             self.zone_resultat.delete('1.0', tk.END)
             self.zone_resultat.insert(tk.END, "Vagues affichées dans la console et la fenêtre !\n")
             chiffreur.montrer_vagues_console(texte)
-            chiffreur.montrer_vagues_fenetre(texte)
+            chiffreur.montrer_vagues_fenetre(texte, self.fenetre)
         except ValueError as e:
             messagebox.showerror("Oups", str(e), parent=self.fenetre)
 
-# Tests pour vérifier que tout fonctionne
-print("=== Test de base ===")
-texte_clair = "BONJOURLEMONDECECIUNTEST"
-texte_chiffre = "RCULEIOECUJMENTBNODTSONE"
-chiffreur = ChiffreurVague(6, 4)
-print("Vagues du texte clair :")
-chiffreur.montrer_vagues_console(texte_clair)
-print("\nTexte chiffré :", chiffreur.chiffrer(texte_clair))
-print("Texte déchiffré :", chiffreur.dechiffrer(texte_chiffre))
+def demonstration():
+    """Exemples de chiffrement et déchiffrement en console."""
+    # Tests pour vérifier que tout fonctionne
+    print("=== Test de base ===")
+    texte_clair = "BONJOURLEMONDECECIUNTEST"
+    texte_chiffre = "RCULEIOECUJMENTBNODTSONE"
+    chiffreur = ChiffreurVague(6, 4)
+    print("Vagues du texte clair :")
+    chiffreur.montrer_vagues_console(texte_clair)
+    print("\nTexte chiffré :", chiffreur.chiffrer(texte_clair))
+    print("Texte déchiffré :", chiffreur.dechiffrer(texte_chiffre))
 
-print("\n=== Section 2.3 - Déchiffrement ===")
-texte_chiffre_2_3 = "LCATNAGEHSPAROSODITPLAIERSFNRTNTLIEFEENSITMRMNEPSHENO"
-chiffreur_2_3 = ChiffreurVague(7, 8)
-print("Texte déchiffré :", chiffreur_2_3.dechiffrer(texte_chiffre_2_3))
+    print("\n=== Section 2.3 - Déchiffrement ===")
+    texte_chiffre_2_3 = "LCATNAGEHSPAROSODITPLAIERSFNRTNTLIEFEENSITMRMNEPSHENO"
+    chiffreur_2_3 = ChiffreurVague(7, 8)
+    print("Texte déchiffré :", chiffreur_2_3.dechiffrer(texte_chiffre_2_3))
 
-print("\n=== Section 2.4 - Chiffrement ===")
-texte_choisi = "Ceci est un exemple de texte a chiffrer pour le projet."
-chiffreur_2_4 = ChiffreurVague(5, 3)
-print("Texte chiffré :", chiffreur_2_4.chiffrer(texte_choisi))
-print("Vagues du texte choisi :")
-chiffreur_2_4.montrer_vagues_console(texte_choisi)
+    print("\n=== Section 2.4 - Chiffrement ===")
+    texte_choisi = "Ceci est un exemple de texte a chiffrer pour le projet."
+    chiffreur_2_4 = ChiffreurVague(5, 3)
+    print("Texte chiffré :", chiffreur_2_4.chiffrer(texte_choisi))
+    print("Vagues du texte choisi :")
+    chiffreur_2_4.montrer_vagues_console(texte_choisi)
 
 # On lance l'interface graphique
 if __name__ == "__main__":
+    demonstration()
     fenetre = tk.Tk()
     app = AppliChiffrement(fenetre)
     fenetre.mainloop()
